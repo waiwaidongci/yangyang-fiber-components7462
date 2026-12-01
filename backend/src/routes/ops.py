@@ -30,6 +30,15 @@ def workflow():
         "observation": contract.Observation.model_json_schema(),
         "parameters": contract.Parameters.model_json_schema(),
         "handoff_rule": decision.RULE,
+        "fitted_rule": decision.FIT_RULE,
+        "blind_rule": decision.BLIND_RULE,
+        "corrections": {
+            "resource": "/api/fiber-spectra/{dataset_id}/corrections",
+            "hold": "/api/fiber-spectra/{dataset_id}/hold",
+            "draw": "/api/runs/{run_id}/draw",
+            "handoff": "/api/draws/{draw_id}/handoff",
+            "ordering": "ledger_seq",
+        },
     }
 
 

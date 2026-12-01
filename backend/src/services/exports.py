@@ -16,12 +16,16 @@ def publication(run_id):
         review = reviews.retrieve(conn, run_id)
     if review is None or review["verdict"] != Verdict.APPROVE:
         raise Problem(409, "release_not_approved", "Publication requires reviewer approval.")
+    handoff = run["report"]["handoff"]
+    if handoff.get("computation") != "computed" or handoff.get("release_blocked"):
+        raise Problem(409, "validation_uncomputable", "An instrument-blind round could not be computed. Release is stopped until it can be.")
     return {
         "release_id": run_id,
         "resource": RESOURCE,
         "dataset_id": run["dataset_id"],
         "dataset_sha256": run["report"]["dataset_sha256"],
-        "handoff": run["report"]["handoff"],
+        "handoff": handoff,
+        "validation": run["report"]["validation"],
         "artifact": run["report"]["artifact"],
         "review": review,
     }

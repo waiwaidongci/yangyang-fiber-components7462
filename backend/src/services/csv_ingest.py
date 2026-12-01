@@ -16,12 +16,13 @@ def parse_cell(raw, field):
 
 def read_upload(name, content):
     reference = Observation.model_fields
+    expected = {field for field in reference if field != "id"} | {"id"}
     try:
         decoded = content.decode("utf-8-sig")
         records = csv.DictReader(io.StringIO(decoded, newline=""), strict=True)
         headers = records.fieldnames
-        if headers is None or len(headers) != len(reference) or set(headers) != set(reference):
-            raise ValueError("CSV columns must match the observation schema.")
+        if headers is None or len(headers) != len(expected) or set(headers) != expected:
+            raise ValueError("CSV columns must match the observation schema (id, instrument, bale, and the five bands).")
         rows = []
         for line, row in enumerate(records, 2):
             if len(rows) >= 5000:
